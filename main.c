@@ -25,7 +25,7 @@ char* lower(char *name) {
     return name;
 }
 
-void print_process(pid_t pid) {
+void sort_process(pid_t pid) {
     struct proc_bsdinfo info;    
     proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &info, sizeof(info));
 
@@ -34,8 +34,10 @@ void print_process(pid_t pid) {
     
     char *name_lower = lower(name);
 
-    if (strncmp(name_lower, "steam", 4) == 0) {
-        printf("PID: %d PID name: %s Parent ID: %d\n", pid, name, info.pbi_ppid);
+    for (int i=0; i < P.nprocs; i++) {
+        if (strncmp(name_lower, P.procs[i], strlen(P.procs[i])) == 0) {
+            printf("PID: %d PID name: %s Parent ID: %d\n", pid, name, info.pbi_ppid);
+        }
     }   
 }
 
@@ -82,18 +84,18 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    // int n = proc_listpids(PROC_RUID_ONLY, MAIN_UID, NULL, 0); 
-    // pid_t *pids = malloc(n); // Returns size in bytes. so we don't need to multiple processs by the bytes or would end up wit h4x more mem the needed
-    // int k = proc_listpids(PROC_RUID_ONLY, MAIN_UID, pids, n);  // Returns the bytes written not the number of processes
+    int n = proc_listpids(PROC_RUID_ONLY, MAIN_UID, NULL, 0); 
+    pid_t *pids = malloc(n); // Returns size in bytes. so we don't need to multiple processs by the bytes or would end up wit h4x more mem the needed
+    int k = proc_listpids(PROC_RUID_ONLY, MAIN_UID, pids, n);  // Returns the bytes written not the number of processes
 
-    // int p_amount = k / sizeof(pid_t);
+    int p_amount = k / sizeof(pid_t);
 
 
-    // for (int i=0; i < p_amount; i++){ 
-    //     int pid = pids[i];
-    //     if (pid == 0) continue;
-    //     print_process(pid);
-    // }
+    for (int i=0; i < p_amount; i++){ 
+        int pid = pids[i];
+        if (pid == 0) continue;
+        sort_process(pid);
+    }
 
 
     return 0;

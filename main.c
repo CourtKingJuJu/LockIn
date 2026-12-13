@@ -1,12 +1,14 @@
 #include <_stdio.h>
 #include <_string.h>
+#include <signal.h>
+#include <sys/signal.h>
+#include <unistd.h>
 #include <ctype.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
 #include <libproc.h>
 #include <stdlib.h>
-#include <sys/proc_info.h>
 
 #define MAIN_UID 501
 
@@ -14,8 +16,13 @@ struct procs {
     char **procs;
     int nprocs;
 };
+struct lock_config {
+    pid_t *pids;
+    int npids;
+    struct procs P;
+};
 
-struct procs P;
+struct lock_config LC;
 
 char* lower(char *name) {
     for (int i=0; name[i] != '\0'; i++) {
@@ -25,33 +32,50 @@ char* lower(char *name) {
     return name;
 }
 
-void sort_process(pid_t pid) {
-    struct proc_bsdinfo info;    
-    proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &info, sizeof(info));
+void block_process(pid_t pid) {
+    kill(pid, SIGSTOP);
+    printf("Blocking process: %d\n", pid);
 
+}
+
+void unblock_process(pid_t pid) {
+    kill(pid, SIGCONT);
+    printf("Unblocking process: %d\n", pid);
+}
+
+void add_pid(pid_t pid) {
+    // Add Pid to list of pids. 
+    LC.pids = realloc(LC.pids, sizeof(int) * (LC.npids + 1));
+    LC.pids[LC.npids] = pid;
+    LC.npids++;
+} 
+
+void sort_process(pid_t pid) {
+   
     char name[2*MAXCOMLEN];
     proc_name(pid, name, sizeof(name));
     
     char *name_lower = lower(name);
 
-    for (int i=0; i < P.nprocs; i++) {
-        if (strncmp(name_lower, P.procs[i], strlen(P.procs[i])) == 0) {
-            printf("PID: %d PID name: %s Parent ID: %d\n", pid, name, info.pbi_ppid);
+    for (int i=0; i < LC.P.nprocs; i++) {
+        if (strncmp(name_lower, LC.P.procs[i], strlen(LC.P.procs[i])) == 0) {
+            add_pid(pid);
+            printf("Adding process: %s with PID: %d\n", name, pid);
         }
     }   
 }
 
 void append_procs(char *s, int len) {
     // allocate the linelength at P.procs
-    P.procs = realloc(P.procs, sizeof(char *) * (P.nprocs + 1));
+    LC.P.procs = realloc(LC.P.procs, sizeof(char *) * (LC.P.nprocs + 1));
 
-    P.procs[P.nprocs] = malloc(len + 1);
-    memcpy(P.procs[P.nprocs], s, len);
-    P.procs[P.nprocs][len] = '\0';
+    LC.P.procs[LC.P.nprocs] = malloc(len + 1);
+    memcpy(LC.P.procs[LC.P.nprocs], s, len);
+    LC.P.procs[LC.P.nprocs][len] = '\0';
 
-    P.nprocs++;
+    LC.P.nprocs++;
 
-    printf("Process Name: %s | Num Procs %d\n", P.procs[P.nprocs-1], P.nprocs);
+    printf("Process Name: %s\n", LC.P.procs[LC.P.nprocs-1]);
 }
 
 void read_procs(char *filename) {
@@ -75,7 +99,8 @@ void read_procs(char *filename) {
 int main(int argc, char *argv[]) {
     // read file of procs to block
     if (argc >= 2) {
-        P.nprocs = 0;
+        LC.P.nprocs = 0;
+        LC.npids = 0;
         char *filename = argv[1];
         read_procs(filename);
     } 
@@ -97,6 +122,15 @@ int main(int argc, char *argv[]) {
         sort_process(pid);
     }
 
+    for (int i=0; i < LC.npids; i++){
+        block_process(LC.pids[i]);
+    }
+
+    sleep(120);
+
+    for (int i=0; i < LC.npids; i++){
+        unblock_process( LC.pids[i]);
+    }
 
     return 0;
 }

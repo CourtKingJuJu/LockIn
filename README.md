@@ -9,3 +9,7 @@ Plan so far
 3. Fill the buffer with the current processes.
 4. Termination condition: If a name in the read file matches the name of the process kill the process. (this condition should be able to get better)
 5. But this in a loop (2-4). Constantly check the processes fill the buffer and check the names of the processes and kill them.
+
+Read in the file with the processes name to block. Take the processes names and save them in an array of strings. keep track of the number of process names that have been read in. Use the name of the processes to create an array of PIDs.
+Use this array of PIDs to block all the relevant processes in hopes we block something that blocks that specific process.
+Wait a certain amount of time then loop through the array of PIDs and unblock all the processes.

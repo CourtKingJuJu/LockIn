@@ -13,3 +13,12 @@ Plan so far
 Read in the file with the processes name to block. Take the processes names and save them in an array of strings. keep track of the number of process names that have been read in. Use the name of the processes to create an array of PIDs.
 Use this array of PIDs to block all the relevant processes in hopes we block something that blocks that specific process.
 Wait a certain amount of time then loop through the array of PIDs and unblock all the processes.
+
+Version 2
+
+Instead of reading a file we will use the standard input. this works well because then we can run this anywhere on my pc without needing to edit a file.
+
+Version 2 To do
+
+- make input seconds take in decimal numbers so people can block for 1.5 hours.
+- Update code base to C23 from C17

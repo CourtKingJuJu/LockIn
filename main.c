@@ -25,7 +25,7 @@ struct lock_config {
 
 struct lock_config LC;
 
-void clean_up() {
+void lockin_free() {
     printf("Cleaning up LockIn\n");
     for (int i =0; i < LC.P.nprocs; i++) {
         free(LC.P.procs[i]);
@@ -102,7 +102,7 @@ int main(int argc, char *argv[]) {
         terminate_procs(pid);
     }
 
-    clean_up();
+    lockin_free();
 
     return 0;
 }

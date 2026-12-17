@@ -21,5 +21,9 @@ Currently we are pausing and unpausing processes. This works but instead we will
 
 Version 2 To do
 
-- make input seconds take in decimal numbers so people can block for 1.5 hours.
+- Error handling making sure time is put in a decimal value.
 - Update code base to C23 from C17
+
+Finished
+
+- make input seconds take in decimal numbers so people can block for 1.5 hours.

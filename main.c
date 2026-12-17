@@ -10,6 +10,7 @@
 #include <string.h>
 #include <libproc.h>
 #include <stdlib.h>
+#include <time.h>
 
 #define MAIN_UID 501
 #define MAX_PROCESS_NAME_LEN 50
@@ -19,7 +20,8 @@ struct procs {
     int nprocs;
 };
 struct lock_config {
-    unsigned int sleep_time;
+    double lockin_duration;
+    time_t start_time;
     struct procs P;
 };
 
@@ -80,9 +82,11 @@ void lockin_init() {
     LC.P.nprocs = 0;
 
     printf("Welcome to LockIn!\n");
+
     printf("Please provide the amount of time (hours) that you would like to sleep for\n");
-    scanf("%d", &LC.sleep_time);
-    LC.sleep_time = LC.sleep_time * 3600;
+    scanf("%lf", &LC.lockin_duration);
+    LC.lockin_duration = LC.lockin_duration * 3600; // turn hours to seconds
+    LC.start_time = time(NULL);
 
     read_procs();
 }
@@ -90,16 +94,21 @@ void lockin_init() {
 int main(int argc, char *argv[]) {
     lockin_init();
 
-    int n = proc_listpids(PROC_RUID_ONLY, MAIN_UID, NULL, 0); 
-    pid_t *pids = malloc(n); // Returns size in bytes. so we don't need to multiple processs by the bytes or would end up wit h4x more mem the needed
-    int k = proc_listpids(PROC_RUID_ONLY, MAIN_UID, pids, n);  // Returns the bytes written not the number of processes
-    int p_amount = k / sizeof(pid_t);
+    while (difftime(time(NULL), LC.start_time) < LC.lockin_duration) {
+        int n = proc_listpids(PROC_RUID_ONLY, MAIN_UID, NULL, 0); 
+        pid_t *pids = malloc(n); // Returns size in bytes. so we don't need to multiple processs by the bytes or would end up wit h4x more mem the needed
+        int k = proc_listpids(PROC_RUID_ONLY, MAIN_UID, pids, n);  // Returns the bytes written not the number of processes
+        int p_amount = k / sizeof(pid_t);
+    
+    
+        for (int i=0; i < p_amount; i++){ 
+            int pid = pids[i];
+            if (pid == 0) continue;
+            terminate_procs(pid);
+        }
 
-
-    for (int i=0; i < p_amount; i++){ 
-        int pid = pids[i];
-        if (pid == 0) continue;
-        terminate_procs(pid);
+        free(pids);
+        sleep(1);
     }
 
     lockin_free();

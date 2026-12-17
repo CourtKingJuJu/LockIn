@@ -17,6 +17,7 @@ Wait a certain amount of time then loop through the array of PIDs and unblock al
 Version 2
 
 Instead of reading a file we will use the standard input. this works well because then we can run this anywhere on my pc without needing to edit a file.
+Currently we are pausing and unpausing processes. This works but instead we will create a thread that watches for the specific amount of time. we can have this thread repeatedly 1. get the size of the buffer needed for the current processes running. 2. fill the buffer with the current processes running. 3. get the names of all the current pids we just got. 4. kill if any match the processes that are being blocked.
 
 Version 2 To do
 

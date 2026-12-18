@@ -27,6 +27,11 @@ struct lock_config {
 
 struct lock_config LC;
 
+void lockin_error(char *s) {
+    perror(s);
+    exit(1);
+}
+
 void lockin_free() {
     printf("Cleaning up LockIn\n");
     for (int i =0; i < LC.P.nprocs; i++) {
@@ -82,9 +87,13 @@ void lockin_init() {
     LC.P.nprocs = 0;
 
     printf("Welcome to LockIn!\n");
-
     printf("Please provide the amount of time (hours) that you would like to sleep for\n");
-    scanf("%lf", &LC.lockin_duration);
+    
+    int v = scanf("%lf", &LC.lockin_duration);
+    if (v == 0 || v == EOF){ 
+        lockin_error("Invalid LockIn duration provided");
+    }
+
     LC.lockin_duration = LC.lockin_duration * 3600; // turn hours to seconds
     LC.start_time = time(NULL);
 
@@ -108,7 +117,7 @@ int main(int argc, char *argv[]) {
         }
 
         free(pids);
-        sleep(1);
+        sleep(1); // Sleep for 1 sec because the time loop will put a lot of load on the cpu
     }
 
     lockin_free();

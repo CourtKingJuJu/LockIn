@@ -4,4 +4,4 @@ project(LockIn)
 
 add_executable(LockIn)
 
-target_sources(LockIn PRIVATE main.c)
+target_sources(LockIn PRIVATE src/main.c src/flags.h)

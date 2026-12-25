@@ -12,6 +12,8 @@
 #include <stdlib.h>
 #include <time.h>
 
+#include "flags.h"
+
 #define MAIN_UID 501
 #define MAX_PROCESS_NAME_LEN 50
 
@@ -23,6 +25,7 @@ struct lock_config {
     double lockin_duration;
     time_t start_time;
     struct procs P;
+    c_flags flags;
 };
 
 struct lock_config LC;
@@ -83,6 +86,19 @@ void read_procs() {
     }
 }
 
+/* SIGNAL Control */
+void sigint_handler() {
+    if (LC.flags & HARDWARE_KEY) {
+        printf("\n"); // go new line so ^C doesn't stick
+        lockin_free();
+        exit(1);
+    } else {
+        printf("\nStay locked in you got this");
+    }
+}
+ 
+
+/* Main */
 void lockin_init() {
     LC.P.nprocs = 0;
 
@@ -98,7 +114,8 @@ void lockin_init() {
     LC.start_time = time(NULL);
 
     read_procs();
-    signal(SIGINT, SIG_IGN); // After user locks in catch sigint and don't let them out.
+    LC.flags = HARDWARE_KEY;
+    signal(SIGINT, sigint_handler); // After user locks in catch sigint and don't let them out.
 }
 
 int main(int argc, char *argv[]) {

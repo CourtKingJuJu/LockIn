@@ -98,6 +98,7 @@ void lockin_init() {
     LC.start_time = time(NULL);
 
     read_procs();
+    signal(SIGINT, SIG_IGN); // After user locks in catch sigint and don't let them out.
 }
 
 int main(int argc, char *argv[]) {

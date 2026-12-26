@@ -32,6 +32,7 @@ struct lock_config {
 
 struct lock_config LC;
 
+/* Cleanup & Error Handling */
 void lockin_error(char *s) {
     perror(s);
     exit(1);
@@ -46,6 +47,7 @@ void lockin_free() {
     printf("Finished cleaning up\n");
 }
 
+/* Process Handling */
 char* lower(char *name) {
     for (int i=0; name[i] != '\0'; i++) {
         name[i] = tolower(name[i]);
@@ -100,7 +102,6 @@ void sigint_handler(int signal) {
         printf("\nStay locked in you got this");
     }
 }
- 
 
 /* Main */
 void lockin_init() {

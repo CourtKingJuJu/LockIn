@@ -1,6 +1,7 @@
 #include <_stdio.h>
 #include <_string.h>
 #include <signal.h>
+#include <stdbool.h>
 #include <sys/param.h>
 #include <sys/signal.h>
 #include <unistd.h>
@@ -13,6 +14,7 @@
 #include <time.h>
 
 #include "flags.h"
+
 
 #define MAIN_UID 501
 #define MAX_PROCESS_NAME_LEN 50
@@ -87,7 +89,9 @@ void read_procs() {
 }
 
 /* SIGNAL Control */
-void sigint_handler() {
+void sigint_handler(int signal) {
+    (void)signal;
+
     if (LC.flags & HARDWARE_KEY) {
         printf("\n"); // go new line so ^C doesn't stick
         lockin_free();

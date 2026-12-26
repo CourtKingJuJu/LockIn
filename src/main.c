@@ -114,7 +114,8 @@ void lockin_init() {
     LC.start_time = time(NULL);
 
     read_procs();
-    LC.flags = HARDWARE_KEY;
+
+    LC.flags = HARDWARE_KEY; // tmp add flag too allow control c logic. 
     signal(SIGINT, sigint_handler); // After user locks in catch sigint and don't let them out.
 }
 
